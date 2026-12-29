@@ -1,4 +1,4 @@
-import '@fontsource-variable/figtree/wght.css';
+import '../ui/font.css';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -33,12 +33,12 @@ function Preview() {
   useEffect(() => void (popUp = setAlert), []);
   return (
     <>
-      <p className="preview-note">Preview with made-up items. Nothing you type is kept.</p>
+      <p className="preview-note">Made-up items. Nothing you type is kept.</p>
       <App storage={storage} phone={phone} />
       {alert && (
         <button
           type="button"
-          className="notification"
+          className="glass notification"
           onClick={() => {
             openItem(alert.itemId);
             setAlert(null);

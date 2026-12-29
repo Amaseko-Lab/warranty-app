@@ -8,5 +8,7 @@
   backup `format`, and a test that old data still opens.
 - **Alerts** must keep working with the app closed, after a restart and after an update. Their words use
   absolute dates, so a late alert is still right.
-- **Look:** tokens at the top of `src/ui/app.css`. High contrast but not stark, no text under 15px, 48px targets.
+- **Look:** liquid glass, tokens at the top of `src/ui/app.css`. Only floating controls and the main panel filter their backdrop (`src/ui/glass.tsx`);
+  reading surfaces are plain translucent. Text at least 6.5:1 on the light behind it, never pure white; no text under 15px, 48px targets.
+  The background picture comes from `src/ui/art/dusk.py`, which caps its brightness for that contrast.
 - Run `npm run typecheck` and `npm test` before every push. A release happens only when the owner asks.

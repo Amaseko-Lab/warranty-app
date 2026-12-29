@@ -1,10 +1,30 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useLens } from './glass';
 
 export function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" className="icon-button" aria-label={label} title={label} onClick={onClick}>
       {children}
     </button>
+  );
+}
+
+/** One floating piece of glass that holds a screen's icon buttons. */
+export function Glass({ children }: { children: ReactNode }) {
+  const ref = useLens<HTMLDivElement>(14, 5);
+  return (
+    <div className="glass tools" ref={ref}>
+      {children}
+    </div>
+  );
+}
+
+/** What is left of the cover, as liquid in a glass tube. */
+export function Tube({ left, big }: { left: number; big?: boolean }) {
+  return (
+    <span className={big ? 'tube big' : 'tube'} aria-hidden="true">
+      <span style={{ width: `${Math.round(left * 100)}%` }} />
+    </span>
   );
 }
 
@@ -26,8 +46,10 @@ export function Field({ label, error, hint, children }: { label: string; error?:
 }
 
 export function Chips<T extends string | number>({ label, options, value, grid, onChange }: { label: string; grid?: boolean; options: { value: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
+  const at = options.findIndex((o) => o.value === value);
   return (
-    <div className={grid ? 'chips grid4' : 'chips'} role="group" aria-label={label}>
+    <div className={grid ? 'segments' : 'chips'} role="group" aria-label={label}>
+      {grid && at >= 0 && <span className="bead" aria-hidden="true" style={{ '--col': at % 4, '--row': Math.floor(at / 4) } as CSSProperties} />}
       {options.map((o) => (
         <button key={o.value} type="button" className="chip" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}

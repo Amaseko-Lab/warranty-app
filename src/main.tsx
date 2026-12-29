@@ -1,4 +1,4 @@
-import '@fontsource-variable/figtree/wght.css';
+import './ui/font.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { androidPhone } from './native/phone';

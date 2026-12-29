@@ -2,7 +2,8 @@ import { BellOff, ChevronDown, Plus, Search, Settings as Gear, ShieldCheck, X } 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addMonths, monthName, showDay, showLongDay, type Day } from '../domain/dates';
 import { byEnd, endsOn, leftText, matches, stateOf, used, type Item } from '../domain/item';
-import { IconButton } from './bits';
+import { Glass, IconButton, Tube } from './bits';
+import { useLens } from './glass';
 import { KindIcon } from './icons';
 
 interface Props {
@@ -19,6 +20,7 @@ export function Home({ items, now, alertsOff, onAdd, onOpen, onSettings, onAllow
   const [query, setQuery] = useState<string | null>(null);
   const [showEnded, setShowEnded] = useState(false);
   const searchBox = useRef<HTMLInputElement>(null);
+  const hero = useLens<HTMLButtonElement>(26, 1);
   const searching = query !== null;
   useEffect(() => void (searching && searchBox.current?.focus()), [searching]);
 
@@ -29,7 +31,7 @@ export function Home({ items, now, alertsOff, onAdd, onOpen, onSettings, onAllow
   const ended = sorted.filter((i) => stateOf(i, now) === 'ended').reverse();
   const next = [...soon, ...covered].find((i) => endsOn(i));
   const rows = (list: Item[]) => (
-    <ul className="rows">
+    <ul className="surface rows">
       {list.map((i) => (
         <Row key={i.id} item={i} now={now} onOpen={onOpen} />
       ))}
@@ -38,10 +40,9 @@ export function Home({ items, now, alertsOff, onAdd, onOpen, onSettings, onAllow
 
   return (
     <>
-      <header className="top">
+      <header className={searching ? 'top' : 'top over'}>
         {query === null ? (
-          <>
-            <h1>Warranties</h1>
+          <Glass>
             {items.length > 0 && (
               <IconButton label="Search" onClick={() => setQuery('')}>
                 <Search size={22} />
@@ -50,18 +51,21 @@ export function Home({ items, now, alertsOff, onAdd, onOpen, onSettings, onAllow
             <IconButton label="Settings" onClick={onSettings}>
               <Gear size={22} />
             </IconButton>
-          </>
+          </Glass>
         ) : (
           <>
             <input ref={searchBox} className="search" type="search" aria-label="Search warranties" placeholder="Name, shop or serial" value={query} onChange={(e) => setQuery(e.target.value)} />
-            <IconButton label="Close search" onClick={() => setQuery(null)}>
-              <X size={22} />
-            </IconButton>
+            <Glass>
+              <IconButton label="Close search" onClick={() => setQuery(null)}>
+                <X size={22} />
+              </IconButton>
+            </Glass>
           </>
         )}
       </header>
 
       <main className="page with-add">
+        {!searching && <h1>Warranties</h1>}
         {alertsOff && items.length > 0 && !searching && (
           <button type="button" className="warn" onClick={onAllowAlerts}>
             <BellOff size={22} aria-hidden="true" />
@@ -84,17 +88,20 @@ export function Home({ items, now, alertsOff, onAdd, onOpen, onSettings, onAllow
         ) : (
           <>
             {next ? (
-              <button type="button" className="hero" onClick={() => onOpen(next.id)}>
-                <span className="hero-label">Next to end</span>
-                <span className="hero-left">{leftText(next, now)}</span>
-                <span className="hero-name">{next.name}</span>
-                <span className="hero-date">{showLongDay(endsOn(next)!)}</span>
-                <Year items={sorted} now={now} />
-              </button>
-            ) : (
-              <section className="hero">
-                <span className="hero-label">Nothing is running out</span>
+              <section>
+                <h2>Next to end</h2>
+                <button type="button" className="slab hero" ref={hero} onClick={() => onOpen(next.id)}>
+                  <span className="hero-left">
+                    <span>{leftText(next, now)}</span>
+                    {endsOn(next)! > now && <small> left</small>}
+                  </span>
+                  <span className="hero-name">{next.name}</span>
+                  <span className="hero-date">{showLongDay(endsOn(next)!)}</span>
+                  <Year items={sorted} now={now} />
+                </button>
               </section>
+            ) : (
+              <p className="surface calm">Nothing is running out</p>
             )}
             {soon.length > 0 && (
               <section>
@@ -156,13 +163,13 @@ function Row({ item, now, onOpen }: { item: Item; now: Day; onOpen: (id: string)
         <span className="row-text">
           <span className="row-name">{item.name}</span>
           <span className="row-sub">{end ? `${state === 'ended' ? 'Ended' : 'Until'} ${showDay(end)}` : 'Lifetime cover'}</span>
-          {end && state !== 'ended' && (
-            <span className="bar" aria-hidden="true">
-              <span style={{ width: `${Math.round((1 - used(item, now)) * 100)}%` }} />
-            </span>
-          )}
         </span>
-        <span className="row-left">{state === 'ended' ? '' : leftText(item, now)}</span>
+        {state !== 'ended' && (
+          <span className="row-left">
+            {leftText(item, now)}
+            {end && <Tube left={1 - used(item, now)} />}
+          </span>
+        )}
       </button>
     </li>
   );

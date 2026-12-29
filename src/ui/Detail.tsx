@@ -2,7 +2,8 @@ import { ArrowLeft, Bell, Pencil, Trash2 } from 'lucide-react';
 import { alertDays, type Settings } from '../domain/alerts';
 import { daysBetween, showDay, showLongDay, type Day } from '../domain/dates';
 import { endsOn, leftText, stateOf, used, type Item, type Photo } from '../domain/item';
-import { IconButton } from './bits';
+import { Glass, IconButton, Tube } from './bits';
+import { useLens } from './glass';
 import { KindIcon } from './icons';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function Detail({ item, photos, now, settings, onBack, onEdit, onDelete, onPhoto }: Props) {
+  const slab = useLens<HTMLElement>(26, 1);
   const end = endsOn(item);
   const state = stateOf(item, now);
   const days = alertDays(item, settings, Date.now());
@@ -33,32 +35,42 @@ export function Detail({ item, photos, now, settings, onBack, onEdit, onDelete, 
   return (
     <>
       <header className="top">
-        <IconButton label="Back" onClick={onBack}>
-          <ArrowLeft size={24} />
-        </IconButton>
-        <h1 className="sub">Warranty</h1>
-        <IconButton label="Edit" onClick={onEdit}>
-          <Pencil size={21} />
-        </IconButton>
-        <IconButton label="Delete" onClick={onDelete}>
-          <Trash2 size={21} />
-        </IconButton>
+        <Glass>
+          <IconButton label="Back" onClick={onBack}>
+            <ArrowLeft size={24} />
+          </IconButton>
+        </Glass>
+        <h1>Warranty</h1>
+        <Glass>
+          <IconButton label="Edit" onClick={onEdit}>
+            <Pencil size={21} />
+          </IconButton>
+          <IconButton label="Delete" onClick={onDelete}>
+            <Trash2 size={21} />
+          </IconButton>
+        </Glass>
       </header>
       <main className="page">
         <div className="title">
-          <KindIcon kind={item.kind} size={26} />
+          <KindIcon kind={item.kind} size={38} />
           <h2>{item.name}</h2>
         </div>
 
-        <section className={`hero ${state}`}>
-          <span className="hero-label">{state === 'ended' ? 'Ended' : end ? 'Time left' : 'Covered'}</span>
-          <span className="hero-left">{state === 'ended' ? `${daysBetween(end!, now)} ${daysBetween(end!, now) === 1 ? 'day' : 'days'} ago` : leftText(item, now)}</span>
+        <section className={`slab time ${state}`} ref={slab}>
+          <span className="hero-left">
+            {state === 'ended' ? (
+              <small>{`Ended ${daysBetween(end!, now)} ${daysBetween(end!, now) === 1 ? 'day' : 'days'} ago`}</small>
+            ) : (
+              <>
+                <span>{leftText(item, now)}</span>
+                {end && end > now && <small> left</small>}
+              </>
+            )}
+          </span>
           {end && <span className="hero-date">{`${state === 'ended' ? 'Was covered' : 'Covered'} until ${showLongDay(end)}`}</span>}
           {end && (
             <>
-              <span className="bar big" aria-hidden="true">
-                <span style={{ width: `${Math.round((1 - used(item, now)) * 100)}%` }} />
-              </span>
+              <Tube left={1 - used(item, now)} big />
               <span className="ends">
                 <span>Bought {showDay(item.boughtOn)}</span>
               </span>
@@ -67,7 +79,7 @@ export function Detail({ item, photos, now, settings, onBack, onEdit, onDelete, 
         </section>
 
         {days.length > 0 && (
-          <section className="card">
+          <section className="surface card">
             <h3>
               <Bell size={18} aria-hidden="true" /> Alerts
             </h3>
@@ -83,7 +95,7 @@ export function Detail({ item, photos, now, settings, onBack, onEdit, onDelete, 
         )}
 
         {photos.length > 0 && (
-          <section className="card">
+          <section className="surface card">
             <h3>Receipt</h3>
             <div className="photos">
               {photos.map((p, i) => (
@@ -96,7 +108,7 @@ export function Detail({ item, photos, now, settings, onBack, onEdit, onDelete, 
         )}
 
         {facts.length > 0 && (
-          <dl className="card facts">
+          <dl className="surface card facts">
             {facts.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
@@ -106,7 +118,7 @@ export function Detail({ item, photos, now, settings, onBack, onEdit, onDelete, 
           </dl>
         )}
         {words.map(([k, v]) => (
-          <section key={k} className="card">
+          <section key={k} className="surface card">
             <h3>{k}</h3>
             <p>{v}</p>
           </section>
