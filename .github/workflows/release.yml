@@ -33,10 +33,11 @@ jobs:
         id: version
         run: |
           version=$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4- || true)
-          if [ -z "$version" ]; then
-            echo "::error::CHANGELOG.md has no version heading"
-            exit 1
+          if [ -z "$version" ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "CHANGELOG.md has no version heading yet; nothing to release."
+            exit 0
           fi
+          version=${version:-0.0.0-test}
           echo "APP_VERSION_NAME=$version" >> "$GITHUB_ENV"
           if [ "$GITHUB_EVENT_NAME" = push ] && gh release view "v$version" > /dev/null 2>&1; then
             echo "v$version is already released; nothing to do."
