@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => ({
 
 const previewEntry: Plugin = {
   name: 'preview-entry',
-  transformIndexHtml: { order: 'pre', handler: (html) => html.replace('/src/main.tsx', '/src/preview/main.tsx').replace(
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace('/src/main.tsx', '/src/preview/main.tsx').replace(', viewport-fit=cover', '').replace(
         '<title>Covered</title>',
         '<title>Covered app preview</title>\n    <meta name="claude:search" content="A tap-through preview of Covered, an Android app that tracks warranties and alerts before each one ends. It opens on a dark list of made-up items sorted by which ends next. Add, edit and search warranties, see a sample alert and try the settings. Also: warranty tracker, warranty reminder app mock-up." />',
       ) },
