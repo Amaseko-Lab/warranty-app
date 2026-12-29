@@ -104,14 +104,24 @@ async function run() {
   check('asks to allow alerts after the first save', sh(`dumpsys package ${APP}`).includes('POST_NOTIFICATIONS: granted=true'));
   picture('4-warranty');
 
+  // A large receipt photo goes in through the same input that the camera and gallery fill.
+  await page(`await press('Edit'); await press('More details');
+    const c = document.createElement('canvas'); c.width = 3000; c.height = 4000; const g = c.getContext('2d'); g.fillStyle = '#ded9cc'; g.fillRect(0, 0, 3000, 4000); g.fillStyle = '#333'; g.font = '200px sans-serif'; g.fillText('SAMPLE RECEIPT', 400, 600);
+    const files = new DataTransfer(); files.items.add(new File([await new Promise((ok) => c.toBlob(ok, 'image/jpeg'))], 'receipt.jpg', { type: 'image/jpeg' }));
+    const input = document.querySelectorAll('.photo-button input')[1]; input.files = files.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+    for (let i = 0; i < 50 && !document.querySelector('.thumb img'); i++) await wait(); await press('Save');`);
+  const size = await until('the photo is kept', 20, () => page(`const i = document.querySelector('.thumb img'); return i && i.naturalWidth + 'x' + i.naturalHeight;`));
+  check('a receipt photo is shrunk and kept', size === '1350x1800', size);
+  picture('4b-photo');
   await page(`await press('Back')`);
   await setAlertTime(clock(2));
   picture('5-home');
   check('one alarm is set', alarmSet());
   sh('input keyevent KEYCODE_HOME');
   await sleep(2);
-  sh(`am kill ${APP}`);
-  await sleep(1);
+  // What Android does when it needs memory. A force stop is different: that also drops alarms, on every app.
+  sh(`run-as ${APP} kill -9 $(pidof ${APP})`);
+  await sleep(2);
   let running = '';
   try {
     running = sh(`pidof ${APP}`).trim();
@@ -175,11 +185,13 @@ async function run() {
   await open();
   check('the app is empty after a wipe', (await text()).includes('Add your first warranty'));
   await page(`await press('Settings'); await press('Restore from a backup');`);
-  await tap(/covered-backup/, 'the backup is offered');
+  await tap(/^covered-backup/, 'the backup is offered');
   await until('the backup is restored', 30, async () => (await text()).includes('Restored 1')).then(
     () => check('the backup opens on an empty phone', true),
     (e) => check('the backup opens on an empty phone', false, e.message),
   );
+  await page(`await press('Back'); document.querySelector('.row').click(); await wait(1500);`);
+  check('the receipt photo came back too', (await page(`return document.querySelector('.thumb img')?.naturalWidth`)) === 1350);
   picture('9-restored');
   check('no crashes', !sh('logcat -d -b crash').includes(APP));
 }
