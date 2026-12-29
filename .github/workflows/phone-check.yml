@@ -53,3 +53,26 @@ jobs:
           name: phone-check
           path: phone-check/
           retention-days: 14
+
+  show:
+    name: Keep the latest pictures on the phone-check branch
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: phone-check
+          path: out
+      - name: Replace the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b phone-check
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Phone check of $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" phone-check

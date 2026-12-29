@@ -190,6 +190,8 @@ try {
   check('the check ran to the end', false, e.message);
   try {
     picture('stopped-here');
+    console.log(await text().catch((x) => x.message));
+    console.log(sh('uiautomator dump /sdcard/ui.xml'), sh('cat /sdcard/ui.xml').slice(0, 3000));
     writeFileSync(`${out}/log.txt`, sh('logcat -d -t 3000'));
   } catch {
     // Nothing more to collect.
