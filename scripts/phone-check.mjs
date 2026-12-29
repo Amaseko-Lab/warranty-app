@@ -67,7 +67,7 @@ const open = async () => {
 function onScreen(pattern) {
   sh('uiautomator dump /sdcard/ui.xml');
   for (const [node] of sh('cat /sdcard/ui.xml').matchAll(/<node [^>]*>/g)) {
-    const words = `${/ text="([^"]*)"/.exec(node)?.[1]} ${/content-desc="([^"]*)"/.exec(node)?.[1]}`;
+    const words = `${/ text="([^"]*)"/.exec(node)?.[1] ?? ''} ${/content-desc="([^"]*)"/.exec(node)?.[1] ?? ''}`;
     const box = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node);
     if (pattern.test(words) && box) return [(+box[1] + +box[3]) >> 1, (+box[2] + +box[4]) >> 1];
   }
@@ -100,7 +100,7 @@ async function run() {
   await page(`await press('Save')`);
   await sleep(2);
   picture('3-permission');
-  await tap(/^(\S*\s)?Allow$|^Allow\b/i, 'Android asks to allow alerts');
+  await tap(/^Allow\s*$/, 'Android asks to allow alerts');
   check('asks to allow alerts after the first save', sh(`dumpsys package ${APP}`).includes('POST_NOTIFICATIONS: granted=true'));
   picture('4-warranty');
 
@@ -120,7 +120,7 @@ async function run() {
   }
   check('the app is closed', !running, running);
   const started = Date.now();
-  await until('the alert comes with the app closed', 420, () => alertsShown().includes('Test kettle')).then(
+  await until('the alert comes with the app closed', 300, () => alertsShown().includes('Test kettle')).then(
     () => check('the alert comes with the app closed', true, `${Math.round((Date.now() - started) / 1000)} s after closing, set for about 120 s`),
     (e) => check('the alert comes with the app closed', false, e.message),
   );
@@ -148,7 +148,7 @@ async function run() {
     () => check('the alarm is set again after a restart', true),
     (e) => check('the alarm is set again after a restart', alertsShown().includes('Test kettle'), e.message),
   );
-  await until('the alert comes after a restart', 600, () => alertsShown().includes('Test kettle')).then(
+  await until('the alert comes after a restart', 480, () => alertsShown().includes('Test kettle')).then(
     () => check('the alert comes after a restart, without opening the app', true),
     (e) => check('the alert comes after a restart, without opening the app', false, e.message),
   );
