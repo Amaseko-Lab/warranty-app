@@ -4,7 +4,7 @@ import { alertDays, type Settings } from '../domain/alerts';
 import { showDay, showLongDay, type Day } from '../domain/dates';
 import { endsOn, guessKind, KINDS, problem, type Item, type Kind, type Photo, type Term } from '../domain/item';
 import { shrinkPhoto } from '../native/photo';
-import { Chips, Field, IconButton } from './bits';
+import { Chips, Field, Glass, IconButton } from './bits';
 import { KIND } from './icons';
 
 type Length = '6' | '12' | '24' | '36' | '60' | 'other' | 'until' | 'lifetime';
@@ -114,10 +114,12 @@ export function Form({ item, photos: saved, now, settings, onDirty, onCancel, on
       }}
     >
       <header className="top">
-        <IconButton label="Cancel" onClick={onCancel}>
-          <X size={24} />
-        </IconButton>
-        <h1 className="sub">{item ? 'Edit warranty' : 'Add warranty'}</h1>
+        <Glass>
+          <IconButton label="Cancel" onClick={onCancel}>
+            <X size={24} />
+          </IconButton>
+        </Glass>
+        <h1>{item ? 'Edit warranty' : 'Add warranty'}</h1>
       </header>
       <main className="page with-add">
         <div data-field="name">

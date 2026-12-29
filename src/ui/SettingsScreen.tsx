@@ -2,7 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useRef } from 'react';
 import { LEADS, type Settings } from '../domain/alerts';
 import { showDay, today } from '../domain/dates';
-import { IconButton, Switch } from './bits';
+import { Glass, IconButton, Switch } from './bits';
 
 interface Props {
   settings: Settings;
@@ -24,16 +24,18 @@ export function SettingsScreen({ settings, blocked, count, message, onBack, onCh
   return (
     <>
       <header className="top">
-        <IconButton label="Back" onClick={onBack}>
-          <ArrowLeft size={24} />
-        </IconButton>
-        <h1 className="sub">Settings</h1>
+        <Glass>
+          <IconButton label="Back" onClick={onBack}>
+            <ArrowLeft size={24} />
+          </IconButton>
+        </Glass>
+        <h1>Settings</h1>
       </header>
       <main className="page">
         <p className={message ? 'said' : 'said none'} role="status">
           {message}
         </p>
-        <section className="card">
+        <section className="surface card">
           <div className="line">
             <h2>Alerts</h2>
             <Switch label="Alerts" on={settings.alerts} onChange={(alerts) => onChange({ ...settings, alerts })} />
@@ -70,7 +72,7 @@ export function SettingsScreen({ settings, blocked, count, message, onBack, onCh
           )}
         </section>
 
-        <section className="card">
+        <section className="surface card">
           <h2>Backup and new phone</h2>
           <p>{settings.backedUpAt ? `Last backup: ${showDay(today(new Date(settings.backedUpAt)))}.` : 'No backup yet.'} Save one file with everything in it, receipt photos too. Open it in Covered on your next phone.</p>
           <button type="button" className="button" disabled={!count} onClick={onBackup}>

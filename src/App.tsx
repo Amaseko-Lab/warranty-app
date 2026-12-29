@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_SETTINGS, planAlerts, type Settings } from './domain/alerts';
 import { BackupError, itemsToRestore, readBackup, writeBackup } from './domain/backup';
 import { today, type Day } from './domain/dates';
-import type { Item, Photo } from './domain/item';
+import { stateOf, type Item, type Photo } from './domain/item';
 import type { Phone } from './native/phone';
 import type { Storage } from './store/storage';
 import { Ask } from './ui/bits';
@@ -161,8 +161,10 @@ export function App({ storage, phone }: { storage: Storage; phone: Phone }) {
     }
   }
 
+  const tone = screen.at === 'item' && item ? stateOf(item, now) : 'plain';
   return (
     <div className="app">
+      <div className={`dusk ${tone}`} aria-hidden="true" />
       {screen.at === 'home' && (
         <Home items={items} now={now} alertsOff={settings.alerts && !canAlert} onAdd={() => go({ at: 'form', id: null })} onOpen={(id) => go({ at: 'item', id })} onSettings={() => go({ at: 'settings' })} onAllowAlerts={allow} />
       )}
