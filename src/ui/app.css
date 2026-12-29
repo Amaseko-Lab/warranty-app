@@ -224,6 +224,11 @@ input[aria-invalid='true'] { border-color: var(--rose); }
   .segments .chip { font-size: 15px; letter-spacing: -0.02em; }
   .hero-left { font-size: 46px; }
 }
+:root[data-glass='light'] :is(.glass, .slab, .add) { backdrop-filter: none !important; }
+:root[data-glass='light'] .glass { background: #1c2e3af2; }
+:root[data-glass='light'] .slab { background: linear-gradient(160deg, #16242fd9, #111d27e6); }
+:root[data-glass='light'] .add { background: linear-gradient(#c4e9df, #a2d6c8); }
+:root[data-glass='light'] :is(.tools, .hero, .time)::before { animation: none; }
 @media (prefers-reduced-transparency: reduce) {
   .glass, .slab, .surface, .add, .result { background-color: #1a2934; backdrop-filter: none !important; }
   .add { background: var(--sea); }

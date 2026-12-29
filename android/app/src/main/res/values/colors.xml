@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="page">#161A24</color>
-    <color name="mint">#93DCC7</color>
-    <color name="icon_ground">#24504C</color>
+    <color name="page">#111D27</color>
+    <color name="mint">#ABDCCF</color>
+    <color name="icon_ground">#1C4245</color>
 </resources>

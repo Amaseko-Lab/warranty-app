@@ -107,6 +107,9 @@ describe('backup', () => {
     expect(itemsToRestore(mine, items).map((i) => i.id)).toEqual(['b']);
     expect(itemsToRestore([make({ updatedAt: 0 })], items).map((i) => i.id)).toEqual(['a', 'b']);
   });
+  it('opens settings saved before lighter glass existed', () => {
+    expect(cleanSettings({ alerts: true, leads: [30], time: '09:00', backedUpAt: 5 })).toEqual({ alerts: true, leads: [30], time: '09:00', lightGlass: false, backedUpAt: 5 });
+  });
   it('repairs odd settings', () => {
     expect(cleanSettings(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(cleanSettings({ leads: [7, 999], time: '25:00' })).toMatchObject({ leads: [7], time: '10:00' });

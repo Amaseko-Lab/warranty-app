@@ -67,6 +67,7 @@ export function cleanSettings(v: any): Settings {
     alerts: typeof v?.alerts === 'boolean' ? v.alerts : DEFAULT_SETTINGS.alerts,
     leads,
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(v?.time) ? v.time : DEFAULT_SETTINGS.time,
+    lightGlass: v?.lightGlass === true,
     backedUpAt: Number.isFinite(v?.backedUpAt) && v.backedUpAt > 0 ? v.backedUpAt : null,
   };
 }

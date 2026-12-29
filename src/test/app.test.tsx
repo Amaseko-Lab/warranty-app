@@ -142,6 +142,17 @@ it('changes when alerts come', async () => {
   await waitFor(() => expect(alerts).toEqual([]));
 });
 
+it('switches to lighter glass and remembers it', async () => {
+  const view = start();
+  await press('Settings');
+  await user.click(screen.getByRole('switch', { name: 'Lighter glass' }));
+  await waitFor(() => expect(document.documentElement.dataset.glass).toBe('light'));
+  view.unmount();
+  document.documentElement.dataset.glass = '';
+  start();
+  await waitFor(() => expect(document.documentElement.dataset.glass).toBe('light'));
+});
+
 it('backs up and restores on an empty phone, photos included', async () => {
   const photo = { id: 'p1', data: 'data:image/jpeg;base64,AAAA' };
   await phoneStorage().save([make({ photos: ['p1'] })], [photo]);

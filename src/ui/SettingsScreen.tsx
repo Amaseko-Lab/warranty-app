@@ -94,6 +94,13 @@ export function SettingsScreen({ settings, blocked, count, message, onBack, onCh
             }}
           />
         </section>
+        <section className="surface card">
+          <div className="line">
+            <h2>Lighter glass</h2>
+            <Switch label="Lighter glass" on={settings.lightGlass} onChange={(lightGlass) => onChange({ ...settings, lightGlass })} />
+          </div>
+          <p>Turn this on if scrolling feels slow.</p>
+        </section>
         <p className="fine">Your warranties stay on this phone. Covered has no account and sends nothing anywhere.</p>
       </main>
     </>

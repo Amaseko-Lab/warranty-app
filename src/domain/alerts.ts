@@ -7,12 +7,14 @@ export interface Settings {
   leads: number[];
   /** 'HH:MM' on the phone's clock. */
   time: string;
+  /** Glass without blur or bending, for a phone where the full effect scrolls slowly. */
+  lightGlass: boolean;
   /** When the last backup file was saved. */
   backedUpAt: number | null;
 }
 
 export const LEADS = [90, 60, 30, 14, 7, 1];
-export const DEFAULT_SETTINGS: Settings = { alerts: true, leads: [30, 7, 1], time: '10:00', backedUpAt: null };
+export const DEFAULT_SETTINGS: Settings = { alerts: true, leads: [30, 7, 1], time: '10:00', lightGlass: false, backedUpAt: null };
 
 /** One phone alert. The native side keeps the list and shows each on time, with the app closed. */
 export interface Alert {

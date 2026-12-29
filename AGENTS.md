@@ -10,5 +10,6 @@
   absolute dates, so a late alert is still right.
 - **Look:** liquid glass, tokens at the top of `src/ui/app.css`. Only floating controls and the main panel filter their backdrop (`src/ui/glass.tsx`);
   reading surfaces are plain translucent. Text at least 6.5:1 on the light behind it, never pure white; no text under 15px, 48px targets.
+  Settings > Lighter glass (`data-glass="light"`) drops every backdrop filter for slow phones; keep it working with any new glass.
   The background picture comes from `src/ui/art/dusk.py`, which caps its brightness for that contrast.
 - Run `npm run typecheck` and `npm test` before every push. A release happens only when the owner asks.

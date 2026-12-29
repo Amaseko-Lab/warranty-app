@@ -59,6 +59,10 @@ export function App({ storage, phone }: { storage: Storage; phone: Phone }) {
     if (items) void phone.setAlerts(planAlerts(items, settings, Date.now())).catch(() => {});
   }, [items, settings, now, phone]);
 
+  useEffect(() => {
+    document.documentElement.dataset.glass = settings.lightGlass ? 'light' : 'full';
+  }, [settings.lightGlass]);
+
   // Coming back to the app: the day may have changed, or alerts been allowed in Android's settings.
   useEffect(() => {
     const look = () => {
@@ -153,7 +157,7 @@ export function App({ storage, phone }: { storage: Storage; phone: Phone }) {
       const wanted = new Set(incoming.flatMap((i) => i.photos));
       await storage.save(incoming, data.photos.filter((p) => wanted.has(p.id)));
       const ids = new Set(incoming.map((i) => i.id));
-      if (items!.length === 0) await change({ ...data.settings, backedUpAt: settings.backedUpAt });
+      if (items!.length === 0) await change({ ...data.settings, lightGlass: settings.lightGlass, backedUpAt: settings.backedUpAt });
       setItems([...items!.filter((i) => !ids.has(i.id)), ...incoming]);
       setMessage(incoming.length ? `Restored ${incoming.length} ${incoming.length === 1 ? 'warranty' : 'warranties'}.` : 'Everything in that backup is already here.');
     } catch (e) {
