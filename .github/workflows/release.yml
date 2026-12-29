@@ -1,0 +1,90 @@
+# Publishes a signed APK as a GitHub Release, which Obtainium then offers as an update.
+# It runs when CHANGELOG.md changes on main and its newest version (like "## 1.0.0") has no
+# release yet. A manual run only builds the APK and keeps it as a workflow artifact.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['CHANGELOG.md']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Signed APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP_VERSION_CODE: ${{ github.run_number }}
+      APP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      APP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      APP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version
+        id: version
+        run: |
+          version=$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4- || true)
+          if [ -z "$version" ]; then
+            echo "::error::CHANGELOG.md has no version heading"
+            exit 1
+          fi
+          echo "APP_VERSION_NAME=$version" >> "$GITHUB_ENV"
+          if [ "$GITHUB_EVENT_NAME" = push ] && gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is already released; nothing to do."
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore the signing key
+        if: steps.version.outputs.build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          # Never publish an unsigned or wrongly signed APK.
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$APP_KEYSTORE_PASSWORD" ] || [ -z "$APP_KEY_ALIAS" ] || [ -z "$APP_KEY_PASSWORD" ]; then
+            echo "::error::The signing secrets are missing; see README.md"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          echo "APP_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.build
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        if: steps.version.outputs.build
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Build
+        if: steps.version.outputs.build
+        run: |
+          npm ci
+          npm test
+          npm run android:sync
+          (cd android && ./gradlew testReleaseUnitTest assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk "covered-$APP_VERSION_NAME.apk"
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.build
+        with:
+          name: covered-${{ env.APP_VERSION_NAME }}
+          path: covered-*.apk
+          retention-days: 30
+      - name: Publish
+        if: steps.version.outputs.build && github.event_name == 'push'
+        run: |
+          awk '/^## [0-9]/ { if (seen++) exit; next } seen' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$APP_VERSION_NAME" "covered-$APP_VERSION_NAME.apk" --target "$GITHUB_SHA" --title "v$APP_VERSION_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
