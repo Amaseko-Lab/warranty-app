@@ -19,7 +19,8 @@ const user = userEvent.setup();
 
 beforeEach(() => {
   globalThis.indexedDB = new IDBFactory();
-  window.scrollTo = vi.fn() as never;
+  // Newer Chrome answers a promise, which must never reach React as an effect's clean-up.
+  window.scrollTo = vi.fn(async () => {}) as never;
   alerts = [];
   saved = null;
   phone = {

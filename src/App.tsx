@@ -112,7 +112,8 @@ export function App({ storage, phone }: { storage: Storage; phone: Phone }) {
     return () => void (stale = true);
   }, [storage, photoIds]);
 
-  useEffect(() => window.scrollTo?.(0, 0), [stack.length]);
+  // Newer Chrome returns a promise from scrollTo; an effect must not hand that back to React.
+  useEffect(() => void window.scrollTo?.(0, 0), [stack.length]);
 
   if (failed) return <p className="nothing">Your warranties couldn’t be opened. Close Covered and open it again.</p>;
   if (!items) return null;
