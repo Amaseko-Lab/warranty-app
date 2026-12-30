@@ -36,6 +36,8 @@ Use Node 24, JDK 21 and Android SDK platform 36.
 Add a version heading such as `## 1.0.0` to `CHANGELOG.md` and merge it to `main`. The Release
 workflow builds, signs and publishes the APK, and Obtainium offers it as an update.
 
-Signing uses four GitHub Actions secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Keep a copy of the key somewhere safe: Android
-only accepts updates signed with the same one.
+Signing needs one GitHub Actions secret, `SIGNING_SECRET`: a long random password (at least 24
+characters) that the owner also keeps in a password manager. The signing key is worked out from it
+each time (`scripts/signing_key.py`), so there is no key file to store or lose. Android only accepts
+updates signed with the same key, so the secret must never change. `signing-certificate.sha256`, once
+it exists, holds the public fingerprint of the right key, and a release that doesn't match it stops.

@@ -34,6 +34,16 @@ jobs:
       - run: npm run android:sync
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug
         working-directory: android
+      # The release's signing, with a made-up secret: it must work, and give the same key every time.
+      - name: Rehearse the signing
+        env:
+          REHEARSAL: 1
+        run: |
+          (cd android && ./gradlew assembleRelease)
+          for i in 1 2; do
+            SIGNING_SECRET=this-is-a-rehearsal-and-not-a-secret scripts/sign.sh android/app/build/outputs/apk/release/app-release-unsigned.apk "rehearsal-$i.apk" | tee "$i.txt"
+          done
+          cmp 1.txt 2.txt
       # Signed with this machine's throwaway key: for trying out, never for a release.
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk covered-test.apk
       - uses: actions/upload-artifact@v7

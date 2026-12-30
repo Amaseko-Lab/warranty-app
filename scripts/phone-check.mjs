@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const APP = 'com.amasekolab.warranties';
-const apk = process.argv[2];
+const [apk, releaseApk] = process.argv.slice(2);
 const out = 'phone-check';
 mkdirSync(out, { recursive: true });
 
@@ -193,6 +193,18 @@ async function run() {
   await page(`await press('Back'); document.querySelector('.row').click(); await wait(1500);`);
   check('the receipt photo came back too', (await page(`return document.querySelector('.thumb img')?.naturalWidth`)) === 1350);
   picture('9-restored');
+
+  // The release build has no debugging port, so this one goes by what is on the screen.
+  adb('uninstall', APP);
+  adb('install', releaseApk);
+  sh(`am start -W -n ${APP}/.MainActivity`);
+  await tap(/Add warranty/, 'the release build opens');
+  await until('the form opens', 30, () => onScreen(/What is it\?/)).then(
+    () => check('the signed release build installs and works', true),
+    (e) => check('the signed release build installs and works', false, e.message),
+  );
+  picture('10-release');
+  check('the release build can’t be debugged', !/DEBUGGABLE/.test(sh(`dumpsys package ${APP}`)));
   check('no crashes', !sh('logcat -d -b crash').includes(APP));
 }
 
