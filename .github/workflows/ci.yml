@@ -39,11 +39,12 @@ jobs:
         env:
           REHEARSAL: 1
         run: |
+          set -o pipefail
           (cd android && ./gradlew assembleRelease)
           for i in 1 2; do
             SIGNING_SECRET=this-is-a-rehearsal-and-not-a-secret scripts/sign.sh android/app/build/outputs/apk/release/app-release-unsigned.apk "rehearsal-$i.apk" | tee "$i.txt"
           done
-          cmp 1.txt 2.txt
+          grep -q 'certificate SHA-256' 1.txt && cmp 1.txt 2.txt
       # Signed with this machine's throwaway key: for trying out, never for a release.
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk covered-test.apk
       - uses: actions/upload-artifact@v7
