@@ -1,0 +1,107 @@
+[
+  {
+    "name": "opens on the empty screen",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "alerts need permission first",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "asks to allow alerts after the first save",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "a receipt photo is shrunk and kept",
+    "ok": true,
+    "more": "1350x1800"
+  },
+  {
+    "name": "one alarm is set",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the app is closed",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the alert comes with the app closed",
+    "ok": true,
+    "more": "124 s after closing, set for about 120 s"
+  },
+  {
+    "name": "tapping the alert opens that warranty",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "Back returns to the list",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "an alarm is set before the restart",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the alarm is set again after a restart",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the alert comes after a restart, without opening the app",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the alarm is set again after an update",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "an update keeps the warranties",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "a backup saves",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the app is empty after a wipe",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the backup opens on an empty phone",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the receipt photo came back too",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the signed release build installs and works",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "the release build can’t be debugged",
+    "ok": true,
+    "more": ""
+  },
+  {
+    "name": "no crashes",
+    "ok": true,
+    "more": ""
+  }
+]
